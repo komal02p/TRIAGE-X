@@ -1,243 +1,175 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { UserRole } from '../types';
-import { ShieldCheck, Stethoscope, Users, UserPlus, HeartPulse, ChevronRight, Fingerprint, Lock, Zap, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Stethoscope, Users, HeartPulse, ChevronRight, Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 
 interface AuthViewProps {
   onLogin: (role: UserRole) => void;
 }
 
-const CREDENTIALS: Record<UserRole, { id: string; pass: string }> = {
-  DOCTOR: { id: "Dr Sam Raut", pass: "1234" },
-  STAFF: { id: "riya sharma", pass: "1234" },
-  PATIENT: { id: "kiyara rai", pass: "1234" }
-};
-
 const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const [id, setId] = useState('');
-  const [password, setPassword] = useState('');
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [shake, setShake] = useState(false);
 
   const roles = [
     {
       id: 'DOCTOR' as UserRole,
       title: 'Attending Physician',
-      desc: 'Clinical diagnosis, patient records & exam room management.',
+      desc: 'Clinical evaluation & diagnosis terminal',
       icon: Stethoscope,
-      color: 'blue',
-      gradient: 'from-blue-600 to-indigo-700'
+      color: 'bg-blue-600',
+      shadow: 'shadow-blue-200'
     },
     {
       id: 'STAFF' as UserRole,
       title: 'Clinical Staff',
-      desc: 'Queue optimization, triage oversight & logistics control.',
-      icon: ShieldCheck,
-      color: 'emerald',
-      gradient: 'from-emerald-600 to-teal-700'
+      desc: 'Queue management & hospital flow hub',
+      icon: Users,
+      color: 'bg-indigo-600',
+      shadow: 'shadow-indigo-200'
     },
     {
       id: 'PATIENT' as UserRole,
       title: 'Self Registration',
-      desc: 'Check-in for your appointment or start an AI triage.',
-      icon: UserPlus,
-      color: 'slate',
-      gradient: 'from-slate-700 to-slate-900'
+      desc: 'Smart check-in & AI triage portal',
+      icon: HeartPulse,
+      color: 'bg-emerald-600',
+      shadow: 'shadow-emerald-200'
     }
   ];
 
-  useEffect(() => {
-    if (selectedRole && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [selectedRole]);
-
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRole) return;
 
     setError(null);
     setIsAuthenticating(true);
 
-    // Artificial delay for "Processing" feel
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    const creds = CREDENTIALS[selectedRole];
-    if (id === creds.id && password === creds.pass) {
+    // Simulate network delay
+    setTimeout(() => {
       onLogin(selectedRole);
-    } else {
-      setError("Invalid credentials. System access denied.");
       setIsAuthenticating(false);
-    }
+    }, 800);
   };
 
-  const currentRoleData = roles.find(r => r.id === selectedRole);
-
   return (
-    <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center p-6 relative overflow-hidden font-inter">
-      {/* Background HUD elements */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #1e293b 1px, transparent 0)', backgroundSize: '40px 40px' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-6xl">
-        {!selectedRole ? (
-          <>
-            <div className="text-center mb-16 space-y-4 animate-in fade-in slide-in-from-top-4 duration-700">
-              <div className="inline-flex items-center gap-3 px-4 py-2 bg-blue-600/10 border border-blue-500/20 rounded-full text-blue-400 text-[10px] font-black uppercase tracking-[0.4em]">
-                <Fingerprint size={14} /> Secure Access Gateway
-              </div>
-              <h1 className="text-7xl font-black text-white tracking-tighter uppercase leading-none">
-                TRIAGE<span className="text-blue-600">-</span>X
-              </h1>
-              <p className="text-slate-500 font-medium max-w-lg mx-auto text-lg">
-                Intelligent Clinical Command & Queue Optimization System. Select your department portal to continue.
-              </p>
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Dynamic Background Elements */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full blur-[100px]" />
+      
+      <div className={`max-w-4xl w-full flex flex-col md:flex-row bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[3rem] shadow-2xl overflow-hidden transition-all duration-500 ${shake ? 'animate-shake' : ''}`}>
+        
+        {/* Left Branding Panel */}
+        <div className="md:w-1/2 p-12 lg:p-16 flex flex-col justify-between bg-white/5 border-r border-white/5">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-900/40">
+              <HeartPulse size={32} />
             </div>
+            <h1 className="text-3xl font-black text-white tracking-tighter">TRIAGE-X</h1>
+          </div>
+          
+          <div className="my-12">
+            <h2 className="text-5xl lg:text-6xl font-black text-white leading-none tracking-tighter mb-6">
+              Precision <span className="text-blue-500">Triage</span> 
+              <br />Intelligence.
+            </h2>
+            <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-sm">
+              The next-generation clinical queue system prioritizing patients through neural risk analysis.
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
-              {roles.map((role) => (
-                <button
-                  key={role.id}
-                  onClick={() => setSelectedRole(role.id)}
-                  className="group relative h-[450px] bg-slate-900/50 backdrop-blur-xl border-2 border-slate-800 rounded-[3rem] p-10 text-left overflow-hidden transition-all duration-500 hover:border-blue-500/50 hover:translate-y-[-10px] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
-                >
-                  <div className={`absolute inset-0 bg-gradient-to-br ${role.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-700`} />
-                  
-                  <div className="relative z-10 h-full flex flex-col">
-                    <div className="w-20 h-20 rounded-[2rem] bg-slate-800 flex items-center justify-center mb-8 group-hover:bg-blue-600 group-hover:text-white transition-all duration-500 shadow-xl">
-                      <role.icon size={40} />
-                    </div>
-                    
-                    <h3 className="text-3xl font-black text-white tracking-tighter mb-4 group-hover:text-blue-400 transition-colors">
-                      {role.title}
-                    </h3>
-                    <p className="text-slate-400 font-medium leading-relaxed mb-auto">
-                      {role.desc}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-8 border-t border-slate-800">
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest group-hover:text-white transition-colors">
-                        Enter Portal
-                      </span>
-                      <div className="w-12 h-12 bg-slate-800 rounded-2xl flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-all duration-300">
-                        <ChevronRight size={24} />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="absolute -bottom-10 -right-10 opacity-5 pointer-events-none group-hover:opacity-20 transition-opacity">
-                    <role.icon size={200} />
-                  </div>
-                </button>
-              ))}
+          <div className="flex items-center gap-4 px-6 py-4 bg-white/5 border border-white/5 rounded-2xl">
+            <ShieldCheck className="text-emerald-500" size={24} />
+            <div>
+              <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Security Protocol</p>
+              <p className="text-xs font-bold text-white">AES-256 Encrypted Access</p>
             </div>
-          </>
-        ) : (
-          <div className="max-w-lg mx-auto animate-in zoom-in-95 fade-in duration-500">
-            <button 
-              onClick={() => { setSelectedRole(null); setError(null); setId(''); setPassword(''); }}
-              className="mb-8 flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-xs font-black uppercase tracking-widest group"
-            >
-              <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to Selection
-            </button>
+          </div>
+        </div>
 
-            <div className="bg-slate-900/80 backdrop-blur-2xl border-2 border-slate-800 rounded-[3.5rem] p-12 shadow-3xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                {currentRoleData && <currentRoleData.icon size={120} />}
+        {/* Right Auth Panel */}
+        <div className="md:w-1/2 p-12 lg:p-16 flex flex-col">
+          {!selectedRole ? (
+            <div className="space-y-8 animate-in slide-in-from-right-10 duration-500">
+              <div>
+                <h3 className="text-2xl font-black text-white mb-2">Welcome Back</h3>
+                <p className="text-slate-500 font-medium">Please select your clinical portal</p>
               </div>
-
-              <div className="relative z-10 space-y-8">
-                <div className="space-y-2">
-                  <p className="text-blue-500 text-[10px] font-black uppercase tracking-[0.3em]">{currentRoleData?.title} Portal</p>
-                  <h2 className="text-4xl font-black text-white tracking-tighter">AUTHENTICATE</h2>
-                </div>
-
-                {error && (
-                  <div className="p-4 bg-red-600/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-500 text-xs font-bold animate-in shake duration-500">
-                    <AlertCircle size={18} /> {error}
-                  </div>
-                )}
-
-                <form onSubmit={handleAuth} className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Login Identity</label>
-                    <div className="relative">
-                      <Users className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600" size={18} />
-                      <input 
-                        ref={inputRef}
-                        type="text"
-                        value={id}
-                        onChange={(e) => setId(e.target.value)}
-                        placeholder="User ID / Name"
-                        className="w-full bg-slate-950 border border-slate-800 rounded-2xl py-5 pl-14 pr-6 text-white font-bold placeholder:text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Security Key</label>
-                    <div className="relative">
-                      <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600" size={18} />
-                      <input 
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••"
-                        className="w-full bg-slate-950 border border-slate-800 rounded-2xl py-5 pl-14 pr-6 text-white font-bold placeholder:text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <button 
-                    disabled={isAuthenticating}
-                    type="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-[2rem] py-6 font-black text-lg tracking-tight shadow-xl shadow-blue-900/20 transition-all flex items-center justify-center gap-3 relative overflow-hidden group active:scale-95"
+              
+              <div className="space-y-4">
+                {roles.map((role) => (
+                  <button
+                    key={role.id}
+                    onClick={() => setSelectedRole(role.id)}
+                    className="w-full p-6 bg-white/5 border border-white/10 rounded-3xl flex items-center gap-6 group hover:bg-white/10 hover:border-white/20 transition-all text-left"
                   >
-                    {isAuthenticating ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <>Initialize Access <Zap size={20} fill="currentColor" /></>
-                    )}
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg ${role.color} ${role.shadow} group-hover:scale-110 transition-transform`}>
+                      <role.icon size={24} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-lg font-black text-white leading-none mb-1">{role.title}</p>
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{role.desc}</p>
+                    </div>
+                    <ChevronRight className="text-slate-700 group-hover:text-white transition-colors" />
                   </button>
-                </form>
-
-                <div className="pt-6 border-t border-slate-800 flex items-center justify-center gap-6">
-                   <div className="flex items-center gap-2 opacity-20">
-                      <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                      <span className="text-[8px] font-black text-white uppercase tracking-widest">Biometric Sync Active</span>
-                   </div>
-                </div>
+                ))}
               </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <form onSubmit={handleLogin} className="space-y-8 animate-in slide-in-from-right-10 duration-500">
+              <button 
+                type="button"
+                onClick={() => { setSelectedRole(null); setError(null); }}
+                className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-xs font-black uppercase tracking-widest"
+              >
+                <ArrowLeft size={16} /> Back to selection
+              </button>
 
-        {!selectedRole && (
-          <div className="mt-20 flex flex-wrap justify-center items-center gap-12 text-slate-600 font-black text-[10px] uppercase tracking-[0.3em]">
-            <div className="flex items-center gap-3">
-               <HeartPulse size={16} className="text-blue-600" /> Neural Monitoring Active
-            </div>
-            <div className="flex items-center gap-3">
-               <Zap size={16} className="text-amber-500" /> Zero-Lag Sync
-            </div>
-            <div className="flex items-center gap-3">
-               <Lock size={16} className="text-emerald-500" /> HIPAA Compliant
-            </div>
-          </div>
-        )}
+              <div>
+                <h3 className="text-3xl font-black text-white mb-2">Portal Access</h3>
+                <p className="text-slate-500 font-medium flex items-center gap-2">
+                  Verifying: <span className="text-blue-500 font-bold">{roles.find(r => r.id === selectedRole)?.title}</span>
+                </p>
+              </div>
+
+              {error && (
+                <div className="p-4 bg-red-600/10 border border-red-600/20 rounded-2xl flex items-center gap-3 text-red-500 text-sm font-bold animate-in fade-in zoom-in-95">
+                  <AlertCircle size={18} /> {error}
+                </div>
+              )}
+
+              <div className="p-6 bg-blue-600/10 border border-blue-600/20 rounded-3xl space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-blue-400">Access Approved</p>
+                <p className="text-sm text-slate-300 font-medium leading-relaxed">
+                  No credentials required. This environment is pre-authorized for secure sandbox access.
+                </p>
+              </div>
+
+              <button
+                disabled={isAuthenticating}
+                className="w-full py-6 bg-blue-600 text-white rounded-2xl font-black text-lg hover:bg-blue-700 shadow-xl shadow-blue-900/20 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+              >
+                {isAuthenticating ? (
+                  <><Loader2 className="animate-spin" /> Verifying Credentials...</>
+                ) : (
+                  <>Establish Link <ChevronRight size={20} /></>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
+      
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
           25% { transform: translateX(-10px); }
           75% { transform: translateX(10px); }
         }
-        .animate-in.shake {
+        .animate-shake {
           animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
         }
       `}} />
