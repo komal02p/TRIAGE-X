@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { LayoutDashboard, PlusCircle, Bell, Search, Menu, HeartPulse, PhoneCall, Power, History, Monitor, Activity, Sparkles, Video, BellRing, BellOff, LogOut, Home, UserCheck, ClipboardCheck, Stethoscope, VideoOff, Camera, Archive, LayoutGrid } from 'lucide-react';
-import PatientForm from './components/PatientForm';
+
 import QueueView from './components/QueueView';
 import HistoryView from './components/HistoryView';
 import AuthView from './components/AuthView';
